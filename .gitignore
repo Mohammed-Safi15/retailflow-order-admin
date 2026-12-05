@@ -1,0 +1,11 @@
+﻿# Dependencies & builds
+node_modules/
+target/
+.angular/
+dist/
+
+# Local config & AI helpers
+application.properties
+CLAUDE.md
+.claude/
+PRD.pdf
