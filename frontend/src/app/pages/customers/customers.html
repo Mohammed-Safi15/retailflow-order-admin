@@ -1,0 +1,116 @@
+<header class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h4 mb-1">Customers</h1>
+    <p class="text-body-secondary mb-0">Directory used when creating orders.</p>
+  </div>
+  <input
+    class="form-control form-control-sm"
+    style="max-width: 260px"
+    type="search"
+    placeholder="Search name, code or email"
+    aria-label="Search customers"
+    [value]="search()"
+    (input)="search.set($any($event.target).value)"
+  />
+</header>
+
+<app-alert-banner [loading]="customers.loading()" [error]="customers.error()" (dismissed)="customers.clearError()" />
+
+<div class="row g-3">
+  <div class="col-xl-4">
+    <form class="card" [formGroup]="form" (ngSubmit)="save()">
+      <div class="card-header fw-semibold">{{ editingId() === null ? 'Add customer' : 'Edit customer' }}</div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label" for="customerCode">Customer code</label>
+          <input class="form-control" id="customerCode" formControlName="customerCode" maxlength="30" />
+          @if (showFieldError('customerCode')) {
+            <div class="invalid-feedback d-block">{{ fieldErrorText('customerCode') }}</div>
+          }
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="fullName">Full name</label>
+          <input class="form-control" id="fullName" formControlName="fullName" maxlength="150" />
+          @if (showFieldError('fullName')) {
+            <div class="invalid-feedback d-block">{{ fieldErrorText('fullName') }}</div>
+          }
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="email">Email</label>
+          <input class="form-control" id="email" type="email" formControlName="email" maxlength="150" />
+          @if (showFieldError('email')) {
+            <div class="invalid-feedback d-block">{{ fieldErrorText('email') }}</div>
+          }
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="phone">Phone</label>
+          <input class="form-control" id="phone" formControlName="phone" maxlength="30" placeholder="+966512345678" />
+          @if (showFieldError('phone')) {
+            <div class="invalid-feedback d-block">{{ fieldErrorText('phone') }}</div>
+          }
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="billingAddress">Billing address</label>
+          <textarea class="form-control" id="billingAddress" formControlName="billingAddress" rows="2" maxlength="300"></textarea>
+          @if (showFieldError('billingAddress')) {
+            <div class="invalid-feedback d-block">{{ fieldErrorText('billingAddress') }}</div>
+          }
+        </div>
+        <div class="mb-0">
+          <label class="form-label" for="shippingAddress">Shipping address</label>
+          <textarea class="form-control" id="shippingAddress" formControlName="shippingAddress" rows="2" maxlength="300"></textarea>
+          @if (showFieldError('shippingAddress')) {
+            <div class="invalid-feedback d-block">{{ fieldErrorText('shippingAddress') }}</div>
+          }
+        </div>
+      </div>
+      <div class="card-footer d-flex gap-2">
+        <button class="btn btn-primary btn-sm" type="submit">
+          {{ editingId() === null ? 'Create' : 'Save changes' }}
+        </button>
+        @if (editingId() !== null) {
+          <button class="btn btn-outline-secondary btn-sm" type="button" (click)="cancelEdit()">Cancel</button>
+        }
+      </div>
+    </form>
+  </div>
+
+  <div class="col-xl-8">
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th scope="col">Code</th>
+              <th scope="col">Name</th>
+              <th scope="col">Email</th>
+              <th scope="col">Phone</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (customer of filtered(); track customer.customerId) {
+              <tr>
+                <td>{{ customer.customerCode }}</td>
+                <td>
+                  <a class="text-decoration-none" [routerLink]="['/customers', customer.customerId]">
+                    {{ customer.fullName }}
+                  </a>
+                </td>
+                <td class="text-body-secondary">{{ customer.email }}</td>
+                <td class="text-body-secondary">{{ customer.phone || '—' }}</td>
+                <td class="text-end">
+                  <button class="btn btn-outline-secondary btn-sm" type="button" (click)="startEdit(customer)">Edit</button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="text-body-secondary">No customers match your search.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

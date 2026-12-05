@@ -1,0 +1,127 @@
+<header class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h4 mb-1">Orders</h1>
+    <p class="text-body-secondary mb-0">Create an order and review backend-calculated totals.</p>
+  </div>
+</header>
+
+<app-alert-banner
+  [loading]="orders.loading() || creating()"
+  [error]="orders.error()"
+  (dismissed)="orders.clearError()"
+/>
+
+<div class="row g-3">
+  <div class="col-xl-5">
+    <form class="card" [formGroup]="form" (ngSubmit)="createOrder()">
+      <div class="card-header fw-semibold">New order</div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label" for="orderCustomer">Customer</label>
+          <select class="form-select" id="orderCustomer" formControlName="customerId">
+            <option [ngValue]="null">Select a customer</option>
+            @for (customer of customers.items(); track customer.customerId) {
+              <option [ngValue]="customer.customerId">{{ customer.fullName }} · {{ customer.customerCode }}</option>
+            }
+          </select>
+          @if (showFieldError('customerId')) {
+            <div class="invalid-feedback d-block">Choose a customer for this order.</div>
+          }
+        </div>
+
+        <div formArrayName="lines" class="d-flex flex-column gap-3">
+          <span class="form-label">Line items</span>
+          @for (row of lineRows().controls; track row) {
+            <div [formGroupName]="$index">
+              <div class="d-flex align-items-center gap-2">
+                <select
+                  class="form-select form-select-sm flex-grow-1"
+                  aria-label="Product"
+                  formControlName="productId"
+                >
+                  <option [ngValue]="null">Select a product</option>
+                  @for (product of activeProducts(); track product.productId) {
+                    <option [ngValue]="product.productId">
+                      {{ product.productName }} · {{ product.unitPrice | number: '1.2-2' }} · stock {{ product.stockQuantity }}
+                    </option>
+                  }
+                </select>
+                <input
+                  class="form-control form-control-sm"
+                  style="max-width: 88px"
+                  type="number"
+                  min="1"
+                  step="1"
+                  aria-label="Quantity"
+                  formControlName="quantity"
+                />
+                <button
+                  class="btn btn-outline-secondary btn-sm"
+                  type="button"
+                  (click)="removeLine($index)"
+                  [disabled]="lineRows().length === 1"
+                  aria-label="Remove line"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+              @if (showRowError($index, 'productId')) {
+                <div class="invalid-feedback d-block">{{ rowErrorText($index, 'productId') }}</div>
+              }
+              @if (showRowError($index, 'quantity')) {
+                <div class="invalid-feedback d-block">{{ rowErrorText($index, 'quantity') }}</div>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+          <button class="btn btn-outline-secondary btn-sm" type="button" (click)="addLine()">
+            <i class="bi bi-plus-lg"></i> Add line
+          </button>
+          <span class="text-body-secondary small">Subtotal preview {{ previewSubtotal() | number: '1.2-2' }}</span>
+        </div>
+      </div>
+      <div class="card-footer">
+        <button class="btn btn-primary btn-sm" type="submit" [disabled]="creating()">
+          {{ creating() ? 'Creating…' : 'Create order' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="col-xl-7">
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th scope="col">Order</th>
+              <th scope="col">Customer</th>
+              <th scope="col">Date</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="text-end">Grand total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of orders.items(); track order.orderId) {
+              <tr>
+                <td>
+                  <a class="text-decoration-none" [routerLink]="['/orders', order.orderId]">{{ order.orderNumber }}</a>
+                </td>
+                <td class="text-body-secondary">{{ order.customer?.fullName || '—' }}</td>
+                <td class="text-body-secondary">{{ order.orderDate | date: 'medium' }}</td>
+                <td><app-status-badge [value]="order.orderStatus" /></td>
+                <td class="text-end">{{ order.grandTotal | number: '1.2-2' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="text-body-secondary">No orders recorded yet.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

@@ -64,6 +64,12 @@ public class OrderService {
         String current = order.getOrderStatus();
 
         switch (newStatus) {
+            case "PENDING":
+                if ("PENDING".equals(current)) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "Order is already PENDING");
+                }
+                restoreStock(order, current);
+                break;
             case "CONFIRMED":
                 if (!"PENDING".equals(current)) {
                     throw new ResponseStatusException(HttpStatus.CONFLICT, "Only PENDING orders can be confirmed");
@@ -81,12 +87,7 @@ public class OrderService {
                 if (!"PENDING".equals(current) && !"CONFIRMED".equals(current)) {
                     throw new ResponseStatusException(HttpStatus.CONFLICT, "Cannot cancel an order in status " + current);
                 }
-                if ("CONFIRMED".equals(current)) {
-                    for (OrderItem item : order.getItems()) {
-                        Product product = item.getProduct();
-                        product.setStockQuantity(product.getStockQuantity() + item.getQuantity());
-                    }
-                }
+                restoreStock(order, current);
                 break;
             case "SHIPPED":
                 if (!"CONFIRMED".equals(current)) {
@@ -104,6 +105,17 @@ public class OrderService {
 
         order.setOrderStatus(newStatus);
         return orderRepository.save(order);
+    }
+
+    // Stock is deducted at CONFIRMED and only given back here, so PENDING and CANCELLED hold none.
+    private void restoreStock(SalesOrder order, String currentStatus) {
+        if ("PENDING".equals(currentStatus) || "CANCELLED".equals(currentStatus)) {
+            return;
+        }
+        for (OrderItem item : order.getItems()) {
+            Product product = item.getProduct();
+            product.setStockQuantity(product.getStockQuantity() + item.getQuantity());
+        }
     }
 
     @Transactional

@@ -34,9 +34,9 @@ public class OrderController {
         return orderService.addItems(id, productIds, quantities);
     }
 
-    @PutMapping("/{id}/status")
+    @PatchMapping("/{id}/status")
     public SalesOrder updateStatus(@PathVariable Long id, @RequestBody Map<String, String> body) {
-        return orderService.updateStatus(id, body.get("status"));
+        return orderService.updateStatus(id, body.get("orderStatus"));
     }
 
     @DeleteMapping("/{id}")

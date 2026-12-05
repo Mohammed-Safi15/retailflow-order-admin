@@ -1,0 +1,31 @@
+<header class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <a class="text-decoration-none small" routerLink="/customers">
+      <i class="bi bi-arrow-left"></i> Customers
+    </a>
+    <h1 class="h4 mb-0 mt-1">{{ customer()?.fullName || 'Customer' }}</h1>
+  </div>
+</header>
+
+<app-alert-banner [loading]="loading()" [error]="error()" (dismissed)="error.set(null)" />
+
+@if (customer(); as item) {
+  <div class="card" style="max-width: 720px">
+    <dl class="row mb-0">
+      <dt class="col-sm-3 border-bottom">Customer ID</dt>
+      <dd class="col-sm-9 border-bottom">{{ item.customerId }}</dd>
+      <dt class="col-sm-3 border-bottom">Code</dt>
+      <dd class="col-sm-9 border-bottom">{{ item.customerCode }}</dd>
+      <dt class="col-sm-3 border-bottom">Full name</dt>
+      <dd class="col-sm-9 border-bottom">{{ item.fullName }}</dd>
+      <dt class="col-sm-3 border-bottom">Email</dt>
+      <dd class="col-sm-9 border-bottom">{{ item.email }}</dd>
+      <dt class="col-sm-3 border-bottom">Phone</dt>
+      <dd class="col-sm-9 border-bottom">{{ item.phone || '—' }}</dd>
+      <dt class="col-sm-3 border-bottom">Billing address</dt>
+      <dd class="col-sm-9 border-bottom">{{ item.billingAddress || '—' }}</dd>
+      <dt class="col-sm-3">Shipping address</dt>
+      <dd class="col-sm-9">{{ item.shippingAddress || '—' }}</dd>
+    </dl>
+  </div>
+}

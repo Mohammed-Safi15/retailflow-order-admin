@@ -1,0 +1,46 @@
+<header class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <a class="text-decoration-none small" routerLink="/products">
+      <i class="bi bi-arrow-left"></i> Products
+    </a>
+    <h1 class="h4 mb-0 mt-1">{{ product()?.productName || 'Product' }}</h1>
+  </div>
+  @if (product()) {
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-secondary btn-sm" type="button" (click)="toggleActive()">
+        {{ product()?.active ? 'Deactivate' : 'Activate' }}
+      </button>
+      <button class="btn btn-outline-danger btn-sm" type="button" (click)="remove()">Delete</button>
+    </div>
+  }
+</header>
+
+<app-alert-banner [loading]="loading()" [error]="error()" (dismissed)="error.set(null)" />
+
+@if (product(); as item) {
+  <div class="card" style="max-width: 720px">
+    <dl class="row mb-0">
+      <dt class="col-sm-3 border-bottom">Product ID</dt>
+      <dd class="col-sm-9 border-bottom">{{ item.productId }}</dd>
+      <dt class="col-sm-3 border-bottom">SKU</dt>
+      <dd class="col-sm-9 border-bottom">{{ item.sku }}</dd>
+      <dt class="col-sm-3 border-bottom">Name</dt>
+      <dd class="col-sm-9 border-bottom">{{ item.productName }}</dd>
+      <dt class="col-sm-3 border-bottom">Category</dt>
+      <dd class="col-sm-9 border-bottom">{{ item.category?.categoryName || '—' }}</dd>
+      <dt class="col-sm-3 border-bottom">Unit price</dt>
+      <dd class="col-sm-9 border-bottom">{{ item.unitPrice | number: '1.2-2' }}</dd>
+      <dt class="col-sm-3 border-bottom">Stock</dt>
+      <dd class="col-sm-9 border-bottom">
+        {{ item.stockQuantity }}
+        @if (item.stockQuantity <= lowStock) {
+          <span class="badge rounded-pill text-bg-danger ms-1">Low</span>
+        }
+      </dd>
+      <dt class="col-sm-3 border-bottom">Description</dt>
+      <dd class="col-sm-9 border-bottom">{{ item.description || '—' }}</dd>
+      <dt class="col-sm-3">Status</dt>
+      <dd class="col-sm-9"><app-status-badge [value]="item.active ? 'ACTIVE' : 'INACTIVE'" /></dd>
+    </dl>
+  </div>
+}

@@ -1,0 +1,156 @@
+<header class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h4 mb-1">Products</h1>
+    <p class="text-body-secondary mb-0">Catalogue with stock, pricing and category assignment.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <input
+      class="form-control form-control-sm"
+      style="max-width: 220px"
+      type="search"
+      placeholder="Search name or SKU"
+      aria-label="Search products"
+      [value]="search()"
+      (input)="search.set($any($event.target).value)"
+    />
+    <select
+      class="form-select form-select-sm"
+      style="max-width: 200px"
+      aria-label="Filter by category"
+      [value]="categoryFilter() ?? ''"
+      (change)="onCategoryFilter($event)"
+    >
+      <option value="">All categories</option>
+      @for (category of categories.items(); track category.categoryId) {
+        <option [value]="category.categoryId">{{ category.categoryName }}</option>
+      }
+    </select>
+  </div>
+</header>
+
+<app-alert-banner [loading]="products.loading()" [error]="products.error()" (dismissed)="products.clearError()" />
+
+<div class="row g-3">
+  <div class="col-xl-4">
+    <form class="card" [formGroup]="form" (ngSubmit)="save()">
+      <div class="card-header fw-semibold">{{ editingId() === null ? 'Add product' : 'Edit product' }}</div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label" for="sku">SKU</label>
+          <input class="form-control" id="sku" formControlName="sku" maxlength="50" />
+          @if (showFieldError('sku')) {
+            <div class="invalid-feedback d-block">{{ fieldErrorText('sku') }}</div>
+          }
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="productName">Product name</label>
+          <input class="form-control" id="productName" formControlName="productName" maxlength="150" />
+          @if (showFieldError('productName')) {
+            <div class="invalid-feedback d-block">{{ fieldErrorText('productName') }}</div>
+          }
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="categoryId">Category</label>
+          <select class="form-select" id="categoryId" formControlName="categoryId">
+            <option [ngValue]="null">Select a category</option>
+            @for (category of categories.items(); track category.categoryId) {
+              <option [ngValue]="category.categoryId">{{ category.categoryName }}</option>
+            }
+          </select>
+          @if (showFieldError('categoryId')) {
+            <div class="invalid-feedback d-block">{{ fieldErrorText('categoryId') }}</div>
+          }
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-6">
+            <label class="form-label" for="unitPrice">Unit price</label>
+            <input class="form-control" id="unitPrice" type="number" min="0.01" step="0.01" formControlName="unitPrice" />
+            @if (showFieldError('unitPrice')) {
+              <div class="invalid-feedback d-block">{{ fieldErrorText('unitPrice') }}</div>
+            }
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="stockQuantity">Stock</label>
+            <input class="form-control" id="stockQuantity" type="number" min="0" step="1" formControlName="stockQuantity" />
+            @if (showFieldError('stockQuantity')) {
+              <div class="invalid-feedback d-block">{{ fieldErrorText('stockQuantity') }}</div>
+            }
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="productDescription">Description</label>
+          <textarea class="form-control" id="productDescription" formControlName="description" rows="3" maxlength="500"></textarea>
+          @if (showFieldError('description')) {
+            <div class="invalid-feedback d-block">{{ fieldErrorText('description') }}</div>
+          }
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="productActive" formControlName="active" />
+          <label class="form-check-label" for="productActive">Active</label>
+        </div>
+      </div>
+      <div class="card-footer d-flex gap-2">
+        <button class="btn btn-primary btn-sm" type="submit">
+          {{ editingId() === null ? 'Create' : 'Save changes' }}
+        </button>
+        @if (editingId() !== null) {
+          <button class="btn btn-outline-secondary btn-sm" type="button" (click)="cancelEdit()">Cancel</button>
+        }
+      </div>
+    </form>
+  </div>
+
+  <div class="col-xl-8">
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th scope="col">SKU</th>
+              <th scope="col">Name</th>
+              <th scope="col">Category</th>
+              <th scope="col" class="text-end">Unit price</th>
+              <th scope="col" class="text-end">Stock</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (product of filtered(); track product.productId) {
+              <tr>
+                <td>{{ product.sku }}</td>
+                <td>
+                  <a class="text-decoration-none" [routerLink]="['/products', product.productId]">
+                    {{ product.productName }}
+                  </a>
+                </td>
+                <td class="text-body-secondary">{{ product.category?.categoryName || '—' }}</td>
+                <td class="text-end">{{ product.unitPrice | number: '1.2-2' }}</td>
+                <td class="text-end">
+                  {{ product.stockQuantity }}
+                  @if (isLowStock(product)) {
+                    <span class="badge rounded-pill text-bg-danger ms-1">Low</span>
+                  }
+                </td>
+                <td><app-status-badge [value]="product.active ? 'ACTIVE' : 'INACTIVE'" /></td>
+                <td class="text-end">
+                  <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-secondary" type="button" (click)="startEdit(product)">Edit</button>
+                    <button class="btn btn-outline-secondary" type="button" (click)="toggleActive(product)">
+                      {{ product.active ? 'Deactivate' : 'Activate' }}
+                    </button>
+                    <button class="btn btn-outline-danger" type="button" (click)="remove(product)">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="text-body-secondary">No products match your search.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

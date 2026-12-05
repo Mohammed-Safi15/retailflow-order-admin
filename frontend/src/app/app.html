@@ -1,0 +1,26 @@
+<div class="shell">
+  <nav class="sidebar" aria-label="Main navigation">
+    <a class="sidebar-brand" routerLink="/dashboard">
+      <i class="bi bi-bag-check"></i>
+      <span>Order Admin</span>
+    </a>
+    <ul class="sidebar-links list-unstyled mb-0">
+      @for (link of links; track link.path) {
+        <li>
+          <a class="sidebar-link" [routerLink]="link.path" routerLinkActive="active">
+            <i class="bi" [class]="link.icon + ' bi'"></i>
+            <span>{{ link.label }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <div class="content">
+    <main class="container-fluid p-3 p-md-4">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<app-confirm-dialog />
