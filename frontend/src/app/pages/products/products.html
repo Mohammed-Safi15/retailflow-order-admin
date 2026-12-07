@@ -1,156 +1,230 @@
-<header class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <div>
-    <h1 class="h4 mb-1">Products</h1>
-    <p class="text-body-secondary mb-0">Catalogue with stock, pricing and category assignment.</p>
-  </div>
-  <div class="d-flex gap-2">
-    <input
-      class="form-control form-control-sm"
-      style="max-width: 220px"
-      type="search"
-      placeholder="Search name or SKU"
-      aria-label="Search products"
-      [value]="search()"
-      (input)="search.set($any($event.target).value)"
-    />
-    <select
-      class="form-select form-select-sm"
-      style="max-width: 200px"
-      aria-label="Filter by category"
-      [value]="categoryFilter() ?? ''"
-      (change)="onCategoryFilter($event)"
-    >
-      <option value="">All categories</option>
-      @for (category of categories.items(); track category.categoryId) {
-        <option [value]="category.categoryId">{{ category.categoryName }}</option>
-      }
-    </select>
-  </div>
-</header>
+<div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
+  <h1 class="animate-fade-slide-up text-3xl font-extrabold tracking-tight text-ink xl:col-span-12">Products</h1>
 
-<app-alert-banner [loading]="products.loading()" [error]="products.error()" (dismissed)="products.clearError()" />
+  <app-alert-banner
+    class="block xl:col-span-12"
+    [loading]="products.loading()"
+    [error]="products.error()"
+    (dismissed)="products.clearError()"
+  />
 
-<div class="row g-3">
-  <div class="col-xl-4">
-    <form class="card" [formGroup]="form" (ngSubmit)="save()">
-      <div class="card-header fw-semibold">{{ editingId() === null ? 'Add product' : 'Edit product' }}</div>
-      <div class="card-body">
-        <div class="mb-3">
-          <label class="form-label" for="sku">SKU</label>
-          <input class="form-control" id="sku" formControlName="sku" maxlength="50" />
-          @if (showFieldError('sku')) {
-            <div class="invalid-feedback d-block">{{ fieldErrorText('sku') }}</div>
-          }
-        </div>
-        <div class="mb-3">
-          <label class="form-label" for="productName">Product name</label>
-          <input class="form-control" id="productName" formControlName="productName" maxlength="150" />
-          @if (showFieldError('productName')) {
-            <div class="invalid-feedback d-block">{{ fieldErrorText('productName') }}</div>
-          }
-        </div>
-        <div class="mb-3">
-          <label class="form-label" for="categoryId">Category</label>
-          <select class="form-select" id="categoryId" formControlName="categoryId">
-            <option [ngValue]="null">Select a category</option>
-            @for (category of categories.items(); track category.categoryId) {
-              <option [ngValue]="category.categoryId">{{ category.categoryName }}</option>
-            }
-          </select>
-          @if (showFieldError('categoryId')) {
-            <div class="invalid-feedback d-block">{{ fieldErrorText('categoryId') }}</div>
-          }
-        </div>
-        <div class="row g-3 mb-3">
-          <div class="col-6">
-            <label class="form-label" for="unitPrice">Unit price</label>
-            <input class="form-control" id="unitPrice" type="number" min="0.01" step="0.01" formControlName="unitPrice" />
-            @if (showFieldError('unitPrice')) {
-              <div class="invalid-feedback d-block">{{ fieldErrorText('unitPrice') }}</div>
-            }
-          </div>
-          <div class="col-6">
-            <label class="form-label" for="stockQuantity">Stock</label>
-            <input class="form-control" id="stockQuantity" type="number" min="0" step="1" formControlName="stockQuantity" />
-            @if (showFieldError('stockQuantity')) {
-              <div class="invalid-feedback d-block">{{ fieldErrorText('stockQuantity') }}</div>
-            }
-          </div>
-        </div>
-        <div class="mb-3">
-          <label class="form-label" for="productDescription">Description</label>
-          <textarea class="form-control" id="productDescription" formControlName="description" rows="3" maxlength="500"></textarea>
-          @if (showFieldError('description')) {
-            <div class="invalid-feedback d-block">{{ fieldErrorText('description') }}</div>
-          }
-        </div>
-        <div class="form-check">
-          <input class="form-check-input" type="checkbox" id="productActive" formControlName="active" />
-          <label class="form-check-label" for="productActive">Active</label>
-        </div>
+  <form
+    class="card animate-fade-slide-up border-t-4 border-t-teal p-5 sm:p-6 xl:order-2 xl:col-span-5"
+    [formGroup]="form"
+    (ngSubmit)="save()"
+  >
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-title-sm font-bold text-ink">
+          {{ editingId() === null ? 'Add product' : 'Edit product' }}
+        </h2>
+        <p class="mt-1 text-sm font-medium text-navy">SKU must be unique. Price and stock drive every order line.</p>
       </div>
-      <div class="card-footer d-flex gap-2">
-        <button class="btn btn-primary btn-sm" type="submit">
-          {{ editingId() === null ? 'Create' : 'Save changes' }}
-        </button>
-        @if (editingId() !== null) {
-          <button class="btn btn-outline-secondary btn-sm" type="button" (click)="cancelEdit()">Cancel</button>
+      @if (editingId() !== null) {
+        <button type="button" class="btn-secondary" (click)="cancelEdit()">Cancel edit</button>
+      }
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div>
+        <label class="field-label" for="sku">SKU</label>
+        <input
+          id="sku"
+          class="field"
+          formControlName="sku"
+          maxlength="50"
+          [class.border-error-500]="showFieldError('sku')"
+        />
+        @if (showFieldError('sku')) {
+          <span class="field-error">{{ fieldErrorText('sku') }}</span>
         }
       </div>
-    </form>
-  </div>
-
-  <div class="col-xl-8">
-    <div class="card">
-      <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-          <thead>
-            <tr>
-              <th scope="col">SKU</th>
-              <th scope="col">Name</th>
-              <th scope="col">Category</th>
-              <th scope="col" class="text-end">Unit price</th>
-              <th scope="col" class="text-end">Stock</th>
-              <th scope="col">Status</th>
-              <th scope="col" class="text-end">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (product of filtered(); track product.productId) {
-              <tr>
-                <td>{{ product.sku }}</td>
-                <td>
-                  <a class="text-decoration-none" [routerLink]="['/products', product.productId]">
-                    {{ product.productName }}
-                  </a>
-                </td>
-                <td class="text-body-secondary">{{ product.category?.categoryName || '—' }}</td>
-                <td class="text-end">{{ product.unitPrice | number: '1.2-2' }}</td>
-                <td class="text-end">
-                  {{ product.stockQuantity }}
-                  @if (isLowStock(product)) {
-                    <span class="badge rounded-pill text-bg-danger ms-1">Low</span>
-                  }
-                </td>
-                <td><app-status-badge [value]="product.active ? 'ACTIVE' : 'INACTIVE'" /></td>
-                <td class="text-end">
-                  <div class="btn-group btn-group-sm">
-                    <button class="btn btn-outline-secondary" type="button" (click)="startEdit(product)">Edit</button>
-                    <button class="btn btn-outline-secondary" type="button" (click)="toggleActive(product)">
-                      {{ product.active ? 'Deactivate' : 'Activate' }}
-                    </button>
-                    <button class="btn btn-outline-danger" type="button" (click)="remove(product)">Delete</button>
-                  </div>
-                </td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="7" class="text-body-secondary">No products match your search.</td>
-              </tr>
-            }
-          </tbody>
-        </table>
+      <div>
+        <label class="field-label" for="productName">Product name</label>
+        <input
+          id="productName"
+          class="field"
+          formControlName="productName"
+          maxlength="150"
+          [class.border-error-500]="showFieldError('productName')"
+        />
+        @if (showFieldError('productName')) {
+          <span class="field-error">{{ fieldErrorText('productName') }}</span>
+        }
+      </div>
+      <div>
+        <label class="field-label" for="categoryId">Category</label>
+        <select
+          id="categoryId"
+          class="field"
+          formControlName="categoryId"
+          [class.border-error-500]="showFieldError('categoryId')"
+        >
+          <option [ngValue]="null">Select a category</option>
+          @for (category of categories.items(); track category.categoryId) {
+            <option [ngValue]="category.categoryId">{{ category.categoryName }}</option>
+          }
+        </select>
+        @if (showFieldError('categoryId')) {
+          <span class="field-error">{{ fieldErrorText('categoryId') }}</span>
+        }
+      </div>
+      <div>
+        <label class="field-label" for="unitPrice">Unit price</label>
+        <input
+          id="unitPrice"
+          class="field"
+          type="number"
+          min="0.01"
+          step="0.01"
+          formControlName="unitPrice"
+          [class.border-error-500]="showFieldError('unitPrice')"
+        />
+        @if (showFieldError('unitPrice')) {
+          <span class="field-error">{{ fieldErrorText('unitPrice') }}</span>
+        }
+      </div>
+      <div>
+        <label class="field-label" for="stockQuantity">Stock quantity</label>
+        <input
+          id="stockQuantity"
+          class="field"
+          type="number"
+          min="0"
+          step="1"
+          formControlName="stockQuantity"
+          [class.border-error-500]="showFieldError('stockQuantity')"
+        />
+        @if (showFieldError('stockQuantity')) {
+          <span class="field-error">{{ fieldErrorText('stockQuantity') }}</span>
+        }
+      </div>
+      <div>
+        <label class="field-label" for="description">Description</label>
+        <textarea id="description" class="field" rows="3" formControlName="description" maxlength="500"></textarea>
+        @if (showFieldError('description')) {
+          <span class="field-error">{{ fieldErrorText('description') }}</span>
+        }
       </div>
     </div>
-  </div>
+
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-4">
+      <label class="flex items-center gap-2 text-sm font-medium text-gray-700">
+        <input type="checkbox" class="size-4 rounded border-gray-300 accent-teal" formControlName="active" />
+        Active
+      </label>
+      <button type="submit" class="btn-primary">
+        {{ editingId() === null ? 'Create product' : 'Save changes' }}
+      </button>
+    </div>
+  </form>
+
+  <section
+    class="card animate-fade-slide-up overflow-hidden xl:order-1 xl:col-span-7"
+    style="animation-delay: 90ms"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t-4 border-t-navy px-5 py-4 sm:px-6">
+      <h2 class="text-title-sm font-bold text-ink">Products</h2>
+      <div class="flex flex-wrap items-center gap-2">
+        <input
+          type="search"
+          class="field w-56"
+          placeholder="Search name or SKU"
+          aria-label="Search products"
+          [value]="search()"
+          (input)="search.set($any($event.target).value); page.set(1)"
+        />
+        <select class="field w-48" aria-label="Filter by category" (change)="onCategoryFilter($event)">
+          <option value="">All categories</option>
+          @for (category of categories.items(); track category.categoryId) {
+            <option [value]="category.categoryId">{{ category.categoryName }}</option>
+          }
+        </select>
+        <select
+          class="field w-40"
+          aria-label="Filter by status"
+          [value]="statusFilter()"
+          (change)="statusFilter.set($any($event.target).value); page.set(1)"
+        >
+          <option value="">All statuses</option>
+          <option value="ACTIVE">Active</option>
+          <option value="INACTIVE">Inactive</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[52rem] text-[15px]">
+        <thead>
+          <tr>
+            <th scope="col" class="border-b border-sky px-5 py-3 text-left table-head sm:px-6">SKU</th>
+            <th scope="col" class="border-b border-sky px-5 py-3 text-left table-head sm:px-6">Product</th>
+            <th scope="col" class="border-b border-sky px-5 py-3 text-left table-head sm:px-6">Category</th>
+            <th scope="col" class="border-b border-sky px-5 py-3 text-right table-head sm:px-6">Unit price</th>
+            <th scope="col" class="border-b border-sky px-5 py-3 text-right table-head sm:px-6">Stock</th>
+            <th scope="col" class="border-b border-sky px-5 py-3 text-left table-head sm:px-6">Status</th>
+            <th scope="col" class="border-b border-sky px-5 py-3 text-right table-head sm:px-6">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (product of paged(); track product.productId) {
+            <tr class="border-b border-gray-100 transition hover:bg-gray-50/70">
+              <td class="px-5 py-3 font-mono text-gray-700 sm:px-6">{{ product.sku }}</td>
+              <td class="px-5 py-3 sm:px-6">
+                <a class="font-medium text-ink hover:text-teal-dark" [routerLink]="['/products', product.productId]">
+                  {{ product.productName }}
+                </a>
+              </td>
+              <td class="px-5 py-3 text-gray-700 sm:px-6">{{ product.category?.categoryName || '—' }}</td>
+              <td class="px-5 py-3 text-right font-medium text-ink sm:px-6">{{ product.unitPrice | number: '1.2-2' }}</td>
+              <td class="px-5 py-3 text-right sm:px-6">
+                <span class="font-semibold text-ink">{{ product.stockQuantity }}</span>
+                @if (isLowStock(product)) {
+                  <span class="ml-2 rounded-full bg-warning-50 px-2 py-1 text-xs font-medium text-warning-600">Low</span>
+                }
+              </td>
+              <td class="px-5 py-3 sm:px-6"><app-status-badge [value]="product.active ? 'ACTIVE' : 'INACTIVE'" /></td>
+              <td class="px-5 py-3 sm:px-6">
+                <div class="flex items-center justify-end gap-1">
+                  <button
+                    type="button"
+                    class="btn-icon"
+                    aria-label="Edit product"
+                    (click)="startEdit(product)"
+                    [innerHTML]="icons.pencil | safeHtml"
+                  ></button>
+                  <button
+                    type="button"
+                    class="btn-icon"
+                    [attr.aria-label]="product.active ? 'Deactivate product' : 'Activate product'"
+                    (click)="toggleActive(product)"
+                  >
+                    {{ product.active ? '−' : '+' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-icon text-error-500 hover:text-error-600"
+                    aria-label="Delete product"
+                    (click)="remove(product)"
+                    [innerHTML]="icons.trash | safeHtml"
+                  ></button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="px-5 py-10 text-center font-medium text-navy sm:px-6">No products match your search.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-pagination
+      [currentPage]="page()"
+      [pageSize]="pageSize"
+      [totalItems]="filtered().length"
+      (pageChange)="page.set($event)"
+    />
+  </section>
 </div>

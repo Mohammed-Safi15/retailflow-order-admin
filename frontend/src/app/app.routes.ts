@@ -12,4 +12,5 @@ export const routes: Routes = [
   { path: 'orders', loadComponent: () => import('./pages/orders/orders').then((m) => m.OrdersPage) },
   { path: 'orders/new', loadComponent: () => import('./pages/orders/orders').then((m) => m.OrdersPage) },
   { path: 'orders/:id', loadComponent: () => import('./pages/orders/order-detail').then((m) => m.OrderDetailPage) },
+  { path: 'dev-tools', loadComponent: () => import('./pages/dev-tools/dev-tools').then((m) => m.DevToolsPage) },
 ];

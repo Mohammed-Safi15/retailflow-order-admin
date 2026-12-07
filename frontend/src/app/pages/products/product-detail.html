@@ -1,46 +1,66 @@
-<header class="d-flex justify-content-between align-items-center mb-3">
-  <div>
-    <a class="text-decoration-none small" routerLink="/products">
-      <i class="bi bi-arrow-left"></i> Products
-    </a>
-    <h1 class="h4 mb-0 mt-1">{{ product()?.productName || 'Product' }}</h1>
-  </div>
-  @if (product()) {
-    <div class="d-flex gap-2">
-      <button class="btn btn-outline-secondary btn-sm" type="button" (click)="toggleActive()">
-        {{ product()?.active ? 'Deactivate' : 'Activate' }}
-      </button>
-      <button class="btn btn-outline-danger btn-sm" type="button" (click)="remove()">Delete</button>
+<div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
+  <app-alert-banner
+    class="block xl:col-span-12"
+    [loading]="loading()"
+    [error]="error()"
+    (dismissed)="error.set(null)"
+  />
+
+  <section class="card animate-fade-slide-up p-5 sm:p-6 xl:col-span-12">
+    <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <a class="inline-flex items-center gap-2 text-sm font-medium text-navy hover:text-teal-dark" routerLink="/products">
+          <span aria-hidden="true" [innerHTML]="icons.back | safeHtml"></span>
+          Products
+        </a>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-ink">{{ product()?.productName || 'Product' }}</h1>
+      </div>
+      @if (product()) {
+        <div class="flex items-center gap-2">
+          <button type="button" class="btn-secondary" (click)="toggleActive()">
+            {{ product()?.active ? 'Deactivate' : 'Activate' }}
+          </button>
+          <button type="button" class="btn-danger" (click)="remove()">Delete</button>
+        </div>
+      }
     </div>
-  }
-</header>
 
-<app-alert-banner [loading]="loading()" [error]="error()" (dismissed)="error.set(null)" />
-
-@if (product(); as item) {
-  <div class="card" style="max-width: 720px">
-    <dl class="row mb-0">
-      <dt class="col-sm-3 border-bottom">Product ID</dt>
-      <dd class="col-sm-9 border-bottom">{{ item.productId }}</dd>
-      <dt class="col-sm-3 border-bottom">SKU</dt>
-      <dd class="col-sm-9 border-bottom">{{ item.sku }}</dd>
-      <dt class="col-sm-3 border-bottom">Name</dt>
-      <dd class="col-sm-9 border-bottom">{{ item.productName }}</dd>
-      <dt class="col-sm-3 border-bottom">Category</dt>
-      <dd class="col-sm-9 border-bottom">{{ item.category?.categoryName || '—' }}</dd>
-      <dt class="col-sm-3 border-bottom">Unit price</dt>
-      <dd class="col-sm-9 border-bottom">{{ item.unitPrice | number: '1.2-2' }}</dd>
-      <dt class="col-sm-3 border-bottom">Stock</dt>
-      <dd class="col-sm-9 border-bottom">
-        {{ item.stockQuantity }}
-        @if (item.stockQuantity <= lowStock) {
-          <span class="badge rounded-pill text-bg-danger ms-1">Low</span>
-        }
-      </dd>
-      <dt class="col-sm-3 border-bottom">Description</dt>
-      <dd class="col-sm-9 border-bottom">{{ item.description || '—' }}</dd>
-      <dt class="col-sm-3">Status</dt>
-      <dd class="col-sm-9"><app-status-badge [value]="item.active ? 'ACTIVE' : 'INACTIVE'" /></dd>
-    </dl>
-  </div>
-}
+    @if (product(); as item) {
+      <dl class="grid grid-cols-1 gap-x-6 gap-y-4 border-t border-gray-100 pt-5 sm:grid-cols-3">
+        <div>
+          <dt class="text-xs font-medium text-gray-500">Product ID</dt>
+          <dd class="mt-1 text-sm font-medium text-ink">{{ item.productId }}</dd>
+        </div>
+        <div>
+          <dt class="text-xs font-medium text-gray-500">SKU</dt>
+          <dd class="mt-1 font-mono text-sm text-gray-900">{{ item.sku }}</dd>
+        </div>
+        <div>
+          <dt class="text-xs font-medium text-gray-500">Category</dt>
+          <dd class="mt-1 text-sm text-gray-700">{{ item.category?.categoryName || '—' }}</dd>
+        </div>
+        <div>
+          <dt class="text-xs font-medium text-gray-500">Unit price</dt>
+          <dd class="mt-1 text-sm font-medium text-ink">{{ item.unitPrice | number: '1.2-2' }}</dd>
+        </div>
+        <div>
+          <dt class="text-xs font-medium text-gray-500">Stock</dt>
+          <dd class="mt-1 text-sm font-medium text-ink">
+            {{ item.stockQuantity }}
+            @if (item.stockQuantity <= lowStock) {
+              <span class="ml-2 rounded-full bg-warning-50 px-2 py-1 text-xs font-medium text-warning-600">Low</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt class="text-xs font-medium text-gray-500">Status</dt>
+          <dd class="mt-1"><app-status-badge [value]="item.active ? 'ACTIVE' : 'INACTIVE'" /></dd>
+        </div>
+        <div class="sm:col-span-3">
+          <dt class="text-xs font-medium text-gray-500">Description</dt>
+          <dd class="mt-1 text-sm text-gray-700">{{ item.description || '—' }}</dd>
+        </div>
+      </dl>
+    }
+  </section>
+</div>

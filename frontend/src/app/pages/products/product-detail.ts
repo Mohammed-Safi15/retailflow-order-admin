@@ -8,10 +8,12 @@ import { apiErrorMessage } from '../../services/rest-resource';
 import { AlertBanner } from '../../shared/alert-banner';
 import { ConfirmService } from '../../shared/confirm.service';
 import { StatusBadge } from '../../shared/status-badge';
+import { SafeHtmlPipe } from '../../shared/safe-html';
+import { ICONS } from '../../shared/icons';
 
 @Component({
   selector: 'app-product-detail',
-  imports: [RouterLink, DecimalPipe, AlertBanner, StatusBadge],
+  imports: [RouterLink, DecimalPipe, AlertBanner, StatusBadge, SafeHtmlPipe],
   templateUrl: './product-detail.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -19,6 +21,7 @@ export class ProductDetailPage {
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
   protected readonly products = inject(ProductService);
+  protected readonly icons = ICONS;
 
   protected readonly product = signal<Product | null>(null);
   protected readonly loading = signal(true);

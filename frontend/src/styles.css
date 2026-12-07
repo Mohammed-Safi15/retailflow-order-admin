@@ -1,1 +1,262 @@
-/* You can add global styles to this file, and also import other style files */
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap") layer(base);
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+
+  --breakpoint-2xsm: 375px;
+
+  --color-navy: #2f4156;
+  --color-teal: #567c8d;
+  --color-teal-light: #7ba1b0;
+  --color-teal-dark: #41606e;
+  --color-sky: #c8d9e6;
+  --color-sky-soft: #e2ecf3;
+  --color-beige: #f5efeb;
+  --color-white: #ffffff;
+  --color-ink: #162231;
+  --color-ink-deep: #1e2b3a;
+  --color-table-head: #e8eff5;
+  --color-brand-banner: #121d2b;
+
+  --color-gray-25: #fcfcfd;
+  --color-gray-50: #f8fafc;
+  --color-gray-100: #f1f5f9;
+  --color-gray-200: #e2e8f0;
+  --color-gray-300: #cbd5e1;
+  --color-gray-400: #94a3b8;
+  --color-gray-500: #64748b;
+  --color-gray-600: #475569;
+  --color-gray-700: #334155;
+  --color-gray-800: #1e293b;
+  --color-gray-900: #0f172a;
+
+  --color-success-50: #ecf6f0;
+  --color-success-100: #d3ecdd;
+  --color-success-500: #3f9e6c;
+  --color-success-600: #2f7d54;
+  --color-error-50: #fdf0ef;
+  --color-error-100: #f9dcd9;
+  --color-error-500: #cd5852;
+  --color-error-600: #a9423d;
+  --color-warning-50: #fbf3e6;
+  --color-warning-100: #f6e6cd;
+  --color-warning-500: #c2853b;
+  --color-warning-600: #9c6a2c;
+
+  --text-title-sm: 20px;
+  --text-title-sm--line-height: 28px;
+
+  --shadow-theme-xs: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+  --shadow-theme-sm: 0px 2px 4px 0px rgba(16, 24, 40, 0.06);
+  --shadow-theme-md: 0px 4px 8px -2px rgba(16, 24, 40, 0.1);
+  --shadow-theme-lg: 0px 12px 16px -4px rgba(16, 24, 40, 0.08);
+  --shadow-exec: 0px 18px 40px -20px rgba(30, 43, 58, 0.35);
+
+  --animate-fade-slide-up: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-kpi-in: kpiIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pill-in: pillIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes pillIn {
+    from {
+      opacity: 0.4;
+      transform: translateX(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes fadeSlideUp {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes kpiIn {
+    from {
+      opacity: 0;
+      transform: scale(0.88);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-gray-200);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    font-size: 16px;
+  }
+
+  body {
+    @apply bg-beige text-gray-900 antialiased;
+  }
+
+  .card:target {
+    @apply ring-2 ring-teal;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* Print output is the invoice/order, not the app chrome */
+  @media print {
+    .no-print {
+      display: none !important;
+    }
+
+    .shell {
+      margin-inline-start: 0 !important;
+    }
+
+    .workspace-bg {
+      background-image: none;
+      padding: 0;
+    }
+  }
+
+  /* On a page that shows an invoice, print only that sheet */
+  @media print {
+    @page {
+      size: A4;
+      margin: 14mm;
+    }
+
+    body:has(#printable-invoice) aside,
+    body:has(#printable-invoice) header,
+    body:has(#printable-invoice) app-confirm-dialog,
+    body:has(#printable-invoice) .no-print,
+    body:has(#printable-invoice) .card:not(:has(#printable-invoice)) {
+      display: none !important;
+    }
+
+    body:has(#printable-invoice),
+    body:has(#printable-invoice) .shell,
+    body:has(#printable-invoice) main {
+      display: block !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #fff !important;
+    }
+
+    body:has(#printable-invoice) #printable-invoice {
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility menu-item {
+  @apply relative flex w-full items-center gap-3 rounded-lg px-4 py-3.5 text-lg font-semibold text-white transition-all duration-200;
+}
+
+@utility menu-item-active {
+  @apply bg-teal text-white shadow-theme-md animate-pill-in;
+}
+
+@utility sidebar-bg {
+  @apply bg-gray-900;
+}
+
+@utility brand-badge {
+  @apply bg-teal text-white;
+}
+
+@utility workspace-bg {
+  @apply bg-beige;
+}
+
+@utility menu-item-inactive {
+  @apply text-white/85 hover:bg-white/5 hover:text-white;
+}
+
+@utility drawer-item {
+  @apply flex items-center gap-3 rounded-lg px-4 py-2.5 text-base font-semibold text-beige transition-colors hover:bg-teal/40 hover:text-white;
+}
+
+@utility no-scrollbar {
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@utility custom-scrollbar {
+  &::-webkit-scrollbar {
+    @apply size-1.5;
+  }
+  &::-webkit-scrollbar-track {
+    @apply rounded-full;
+  }
+  &::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-gray-300;
+  }
+}
+
+@utility card {
+  @apply rounded-2xl border border-sky bg-white shadow-theme-md;
+}
+
+@utility table-head {
+  @apply bg-table-head text-[13px] font-semibold text-gray-600;
+}
+
+@utility field {
+  @apply w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 shadow-theme-xs outline-none transition placeholder:text-gray-400 focus:border-teal focus:ring-3 focus:ring-teal/20;
+}
+
+@utility field-label {
+  @apply mb-1.5 block text-[15px] font-semibold text-navy;
+}
+
+@utility field-error {
+  @apply mt-1.5 block text-xs font-medium text-error-600;
+}
+
+@utility btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-navy px-4 py-2.5 text-sm font-semibold text-white shadow-theme-sm transition duration-200 hover:-translate-y-px hover:shadow-exec active:translate-y-0 active:shadow-theme-xs disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-theme-xs transition hover:bg-gray-50 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility btn-danger {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-error-100 bg-error-50 px-4 py-2.5 text-sm font-medium text-error-600 shadow-theme-xs transition hover:bg-error-100;
+}
+
+@utility btn-icon {
+  @apply inline-flex size-10 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-500 shadow-theme-xs transition hover:bg-gray-50 hover:text-gray-800;
+}

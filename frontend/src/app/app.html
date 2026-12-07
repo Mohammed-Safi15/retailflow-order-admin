@@ -1,23 +1,96 @@
-<div class="shell">
-  <nav class="sidebar" aria-label="Main navigation">
-    <a class="sidebar-brand" routerLink="/dashboard">
-      <i class="bi bi-bag-check"></i>
-      <span>Order Admin</span>
-    </a>
-    <ul class="sidebar-links list-unstyled mb-0">
-      @for (link of links; track link.path) {
-        <li>
-          <a class="sidebar-link" [routerLink]="link.path" routerLinkActive="active">
-            <i class="bi" [class]="link.icon + ' bi'"></i>
-            <span>{{ link.label }}</span>
-          </a>
-        </li>
-      }
-    </ul>
-  </nav>
+<div class="min-h-screen xl:flex">
+  @if (sidebar.mobileOpen()) {
+    <div
+      class="fixed inset-0 z-40 bg-gray-900/50 backdrop-blur-xs xl:hidden"
+      (click)="sidebar.closeMobile()"
+    ></div>
+  }
 
-  <div class="content">
-    <main class="container-fluid p-3 p-md-4">
+  <aside
+    class="sidebar-bg no-print fixed top-0 z-50 h-screen shrink-0 overflow-y-auto border-r border-white/5 no-scrollbar transition-all duration-300 ease-in-out w-72 max-xl:-translate-x-full xl:translate-x-0"
+    [class.translate-x-0]="sidebar.mobileOpen()"
+    [class.xl:w-16]="!sidebar.wide()"
+    (mouseenter)="sidebar.hovered.set(true)"
+    (mouseleave)="sidebar.hovered.set(false)"
+  >
+    <a
+      routerLink="/dashboard"
+      class="flex items-center gap-3 border-b border-white/15 bg-brand-banner/60 px-5 py-5 text-white xl:px-3.5"
+      [class.justify-center]="!sidebar.wide()"
+      (click)="sidebar.closeMobile()"
+    >
+      <span
+        class="brand-badge flex size-9 shrink-0 items-center justify-center rounded-xl text-white text-lg shadow-theme-md"
+        [innerHTML]="logo | safeHtml"
+      ></span>
+      <span class="min-w-0" [class.hidden]="!sidebar.wide()">
+        <span class="block truncate text-2xl font-extrabold tracking-tight text-white">RetailFlow</span>
+        <span class="block text-[11px] font-semibold uppercase tracking-[0.18em] text-sky">Order admin</span>
+      </span>
+    </a>
+
+    <nav class="px-4 pb-6" aria-label="Main navigation">
+      <ul class="flex flex-col gap-2">
+        @for (link of links; track link.path) {
+          <li>
+            <a
+              [routerLink]="link.path"
+              routerLinkActive
+              #rla="routerLinkActive"
+              class="menu-item"
+              [class.menu-item-active]="rla.isActive"
+              [class.menu-item-inactive]="!rla.isActive"
+              [class.justify-center]="!sidebar.wide()"
+              (click)="sidebar.closeMobile()"
+            >
+              <span class="flex size-6 shrink-0 items-center justify-center rounded-xl bg-teal/10 text-teal" [innerHTML]="link.icon | safeHtml"></span>
+              <span [class.hidden]="!sidebar.wide()">{{ link.label }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <section class="px-4 pb-3 border-t border-white/10">
+      <h3 class="mb-3 text-xs font-extrabold uppercase tracking-widest text-sky" [class.hidden]="!sidebar.wide()">
+        Developer Tools
+      </h3>
+      <ul class="flex flex-col gap-1">
+        @for (item of devLinks; track item.fragment) {
+          <li>
+            <a
+              [routerLink]="['/dev-tools']"
+              [fragment]="item.fragment"
+              class="drawer-item"
+              [class.justify-center]="!sidebar.wide()"
+              (click)="sidebar.closeMobile()"
+            >
+              <span class="flex size-5 shrink-0 items-center justify-center text-sky" [innerHTML]="item.icon | safeHtml"></span>
+              <span [class.hidden]="!sidebar.wide()">{{ item.label }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  </aside>
+
+  <div
+    class="shell flex min-h-screen w-full flex-col transition-all duration-300 ease-in-out"
+    [class]="sidebar.wide() ? 'xl:ms-72' : 'xl:ms-16'"
+  >
+    <header
+      class="no-print sticky top-0 z-30 flex w-full shrink-0 items-center justify-between gap-3 border-b border-sky/30 bg-white/80 backdrop-blur-sm px-6 py-3 lg:px-10"
+    >
+      <button type="button" class="btn-icon" (click)="sidebar.toggle()" aria-label="Toggle sidebar">
+        <span class="text-lg [&>svg]:size-4" [innerHTML]="menuIcon | safeHtml"></span>
+      </button>
+      <a routerLink="/orders/new" class="btn-primary text-sm">
+        <span class="[&>svg]:size-4" [innerHTML]="plusIcon | safeHtml"></span>
+        New order
+      </a>
+    </header>
+
+    <main class="workspace-bg flex-1 flex w-full flex-col px-6 py-6 lg:px-10">
       <router-outlet />
     </main>
   </div>

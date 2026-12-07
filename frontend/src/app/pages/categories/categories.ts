@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Category } from '../../models/models';
@@ -6,11 +6,16 @@ import { CategoryService } from '../../services/category.service';
 import { AlertBanner } from '../../shared/alert-banner';
 import { ConfirmService } from '../../shared/confirm.service';
 import { StatusBadge } from '../../shared/status-badge';
+import { Pagination } from '../../shared/pagination';
+import { SafeHtmlPipe } from '../../shared/safe-html';
+import { ICONS } from '../../shared/icons';
 import { fieldErrorText, showFieldError } from '../../shared/form-validation';
+
+const PAGE_SIZE = 10;
 
 @Component({
   selector: 'app-categories',
-  imports: [ReactiveFormsModule, RouterLink, AlertBanner, StatusBadge],
+  imports: [ReactiveFormsModule, RouterLink, AlertBanner, StatusBadge, Pagination, SafeHtmlPipe],
   templateUrl: './categories.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -18,8 +23,11 @@ export class CategoriesPage {
   private readonly fb = inject(FormBuilder);
   private readonly confirm = inject(ConfirmService);
   protected readonly categories = inject(CategoryService);
+  protected readonly icons = ICONS;
 
   protected readonly search = signal('');
+  protected readonly page = signal(1);
+  protected readonly pageSize = PAGE_SIZE;
   protected readonly editingId = signal<number | null>(null);
   protected readonly submitAttempted = signal(false);
 
@@ -29,17 +37,22 @@ export class CategoriesPage {
     active: [true],
   });
 
-  constructor() {
-    this.categories.refresh().subscribe();
-  }
-
-  protected filtered(): Category[] {
+  protected readonly filtered = computed<Category[]>(() => {
     const term = this.search().trim().toLowerCase();
     const list = this.categories.items();
     if (!term) return list;
     return list.filter(
       (c) => c.categoryName.toLowerCase().includes(term) || (c.description ?? '').toLowerCase().includes(term),
     );
+  });
+
+  protected readonly paged = computed(() => {
+    const start = (this.page() - 1) * PAGE_SIZE;
+    return this.filtered().slice(start, start + PAGE_SIZE);
+  });
+
+  constructor() {
+    this.categories.refresh().subscribe();
   }
 
   protected startEdit(category: Category): void {
@@ -72,9 +85,7 @@ export class CategoriesPage {
   }
 
   protected toggleActive(category: Category): void {
-    this.categories
-      .update(category.categoryId, { ...category, active: !category.active })
-      .subscribe();
+    this.categories.update(category.categoryId, { ...category, active: !category.active }).subscribe();
   }
 
   protected async remove(category: Category): Promise<void> {

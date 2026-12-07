@@ -1,96 +1,191 @@
-<header class="d-flex justify-content-between align-items-center mb-3">
-  <div>
-    <a class="text-decoration-none small" routerLink="/orders">
-      <i class="bi bi-arrow-left"></i> Orders
-    </a>
-    <h1 class="h4 mb-0 mt-1">{{ order()?.orderNumber || 'Order' }}</h1>
-  </div>
-  @if (order()) {
-    <div class="d-flex gap-2">
-      @if (nextStatus(); as next) {
-        <button class="btn btn-primary btn-sm" type="button" (click)="move(next)">
-          Mark {{ next | titlecase }}
-        </button>
+<div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
+  <app-alert-banner
+    class="block xl:col-span-12"
+    [loading]="loading()"
+    [error]="error()"
+    (dismissed)="error.set(null)"
+  />
+
+  @if (order(); as order) {
+    <section class="card animate-fade-slide-up p-5 sm:p-6 xl:col-span-12">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <a class="inline-flex items-center gap-2 text-sm font-medium text-navy hover:text-teal-dark" routerLink="/orders">
+            <span aria-hidden="true" [innerHTML]="icons.back | safeHtml"></span>
+            All orders
+          </a>
+          <p class="mt-3 text-xs font-medium text-gray-500">Billed to</p>
+          <h1 class="mt-1 text-3xl font-extrabold tracking-tight text-ink">{{ order.customer?.fullName }}</h1>
+          <p class="mt-1 text-sm font-medium text-navy">{{ order.orderDate | date: 'medium' }}</p>
+        </div>
+        <div class="text-right">
+          <p class="text-xs font-medium text-gray-500">Order</p>
+          <p class="mt-1 text-lg font-semibold text-ink">{{ order.orderNumber }}</p>
+          <app-status-badge [value]="order.orderStatus" />
+        </div>
+      </div>
+
+      <dl class="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-gray-100 pt-5 sm:grid-cols-4">
+        <div>
+          <dt class="text-xs font-medium text-gray-500">Customer code</dt>
+          <dd class="mt-1 text-[15px] font-semibold text-ink">{{ order.customer?.customerCode }}</dd>
+        </div>
+        <div>
+          <dt class="text-xs font-medium text-gray-500">Email</dt>
+          <dd class="mt-1 text-[15px] font-medium text-gray-700">{{ order.customer?.email || '—' }}</dd>
+        </div>
+        <div>
+          <dt class="text-xs font-medium text-gray-500">Shipping address</dt>
+          <dd class="mt-1 text-[15px] font-medium text-gray-700">{{ order.customer?.shippingAddress || '—' }}</dd>
+        </div>
+        <div>
+          <dt class="text-xs font-medium text-gray-500">Line items</dt>
+          <dd class="mt-1 text-[15px] font-semibold text-ink">{{ order.items?.length ?? 0 }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="card animate-fade-slide-up overflow-hidden xl:col-span-12" style="animation-delay: 90ms">
+      <div class="border-t-4 border-t-navy px-5 py-4 sm:px-6">
+        <h2 class="text-title-sm font-bold text-ink">Invoice lines</h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[40rem] text-[15px]">
+          <thead>
+            <tr>
+              <th scope="col" class="border-b border-sky px-5 py-3 text-left table-head sm:px-6">SKU</th>
+              <th scope="col" class="border-b border-sky px-5 py-3 text-left table-head sm:px-6">Product</th>
+              <th scope="col" class="border-b border-sky px-5 py-3 text-right table-head sm:px-6">Unit price</th>
+              <th scope="col" class="border-b border-sky px-5 py-3 text-right table-head sm:px-6">Quantity</th>
+              <th scope="col" class="border-b border-sky px-5 py-3 text-right table-head sm:px-6">Line total</th>
+              @if (pending()) {
+                <th scope="col" class="border-b border-sky px-5 py-3 text-right table-head sm:px-6">Actions</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of order.items || []; track item.orderItemId) {
+              <tr class="border-b border-gray-100">
+                <td class="px-5 py-3 font-mono text-gray-700 sm:px-6">{{ item.product?.sku || '—' }}</td>
+                <td class="px-5 py-3 text-ink sm:px-6">{{ item.product?.productName || 'Deleted product' }}</td>
+                <td class="px-5 py-3 text-right text-gray-700 sm:px-6">{{ item.unitPrice | number: '1.2-2' }}</td>
+                <td class="px-5 py-3 text-right sm:px-6">
+                  @if (pending()) {
+                    <input
+                      #qty
+                      type="number"
+                      class="field w-24 py-1.5 text-right"
+                      [value]="item.quantity"
+                      [min]="1"
+                      [max]="item.product?.stockQuantity"
+                      aria-label="Quantity"
+                      (change)="changeQuantity(item, qty)"
+                    />
+                  } @else {
+                    <span class="text-gray-700">{{ item.quantity }}</span>
+                  }
+                </td>
+                <td class="px-5 py-3 text-right font-semibold text-ink sm:px-6">{{ item.lineTotal | number: '1.2-2' }}</td>
+                @if (pending()) {
+                  <td class="px-5 py-3 text-right sm:px-6">
+                    <button type="button" class="btn-icon" (click)="removeLine(item)" aria-label="Remove line">
+                      <span aria-hidden="true" [innerHTML]="icons.trash | safeHtml"></span>
+                    </button>
+                  </td>
+                }
+              </tr>
+            } @empty {
+              <tr>
+                <td [attr.colspan]="pending() ? 6 : 5" class="px-5 py-10 text-center font-medium text-navy sm:px-6">This order has no line items.</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <td [attr.colspan]="pending() ? 5 : 4" class="px-5 py-3 text-right text-[15px] font-semibold text-navy sm:px-6">Subtotal</td>
+              <td class="px-5 py-3 text-right text-[15px] font-semibold text-ink sm:px-6">{{ order.subtotal | number: '1.2-2' }}</td>
+            </tr>
+            <tr>
+              <td [attr.colspan]="pending() ? 5 : 4" class="px-5 py-3 text-right text-[15px] font-semibold text-navy sm:px-6">Tax (18%)</td>
+              <td class="px-5 py-3 text-right text-[15px] font-semibold text-ink sm:px-6">{{ order.taxAmount | number: '1.2-2' }}</td>
+            </tr>
+            <tr class="border-t-2 border-teal">
+              <td [attr.colspan]="pending() ? 5 : 4" class="px-5 py-4 text-right text-lg font-bold text-ink sm:px-6">Grand total</td>
+              <td class="px-5 py-4 text-right text-2xl font-extrabold tracking-tight text-ink sm:px-6">{{ order.grandTotal | number: '1.2-2' }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      @if (pending()) {
+        <form class="border-t-4 border-t-teal p-5 sm:p-6" [formGroup]="form" (ngSubmit)="addLine()">
+          <h2 class="text-title-sm font-bold text-ink">Add line item</h2>
+          <p class="mt-1 text-sm font-medium text-navy">Unit price is snapshotted from the product at the time it is added.</p>
+
+          <div class="mt-4 flex flex-wrap items-start gap-4">
+            <label class="min-w-56 flex-1">
+              <span class="field-label">Product</span>
+              <select formControlName="productId" class="field" [class.border-error-500]="showFieldError('productId')">
+                <option [ngValue]="null" disabled>Select product</option>
+                @for (product of activeProducts(); track product.productId) {
+                  <option [ngValue]="product.productId">
+                    {{ product.sku }} · {{ product.productName }} · {{ product.unitPrice | number: '1.2-2' }} · stock {{ product.stockQuantity }}
+                  </option>
+                }
+              </select>
+              @if (showFieldError('productId')) {
+                <span class="field-error">{{ fieldErrorText('productId') }}</span>
+              }
+            </label>
+
+            <label class="w-32">
+              <span class="field-label">Quantity</span>
+              <input
+                type="number"
+                formControlName="quantity"
+                class="field"
+                [min]="1"
+                [max]="stockOf(form.controls['productId'].value)"
+                [class.border-error-500]="showFieldError('quantity')"
+              />
+              @if (showFieldError('quantity')) {
+                <span class="field-error">{{ fieldErrorText('quantity') }}</span>
+              }
+            </label>
+
+            <div class="pt-6">
+              <button type="submit" class="btn-primary">
+                <span aria-hidden="true" [innerHTML]="icons.plus | safeHtml"></span>
+                Add
+              </button>
+            </div>
+          </div>
+        </form>
       }
-      @if (order()?.orderStatus === 'PENDING' || order()?.orderStatus === 'CONFIRMED') {
-        <button class="btn btn-outline-danger btn-sm" type="button" (click)="move('CANCELLED')">Cancel order</button>
-      }
-      @if (order()?.orderStatus !== 'PENDING') {
-        <button class="btn btn-outline-secondary btn-sm" type="button" (click)="move('PENDING')">Revert to Pending</button>
-      }
-      <button class="btn btn-outline-secondary btn-sm" type="button" (click)="deleteOrder()">Delete</button>
-    </div>
+    </section>
+
+    <section class="card animate-fade-slide-up border-t-4 border-t-sky p-5 sm:p-6 xl:col-span-12" style="animation-delay: 160ms">
+      <h2 class="text-title-sm font-bold text-ink">Status transitions</h2>
+      <p class="mt-1 text-sm font-medium text-navy">
+        Confirming deducts stock; cancelling a confirmed order restores it.
+      </p>
+
+      <div class="mt-4 flex flex-wrap items-center gap-2">
+        @if (nextStatus(); as next) {
+          <button type="button" class="btn-primary" (click)="move(next)">Move to {{ next | titlecase }}</button>
+        }
+        @if (order.orderStatus === 'CONFIRMED') {
+          <button type="button" class="btn-danger" (click)="move('CANCELLED')">Cancel order</button>
+        }
+        @if (order.orderStatus === 'CANCELLED') {
+          <button type="button" class="btn-secondary" (click)="move('PENDING')">Revert to pending</button>
+        }
+        @if (order.orderStatus === 'PENDING') {
+          <button type="button" class="btn-danger" (click)="deleteOrder()">Delete order</button>
+        }
+      </div>
+    </section>
+
+    <app-invoice-sheet class="block xl:col-span-12" [order]="order" />
   }
-</header>
-
-<app-alert-banner [loading]="loading()" [error]="error()" (dismissed)="error.set(null)" />
-
-@if (order(); as item) {
-  <div class="card mb-3" style="max-width: 720px">
-    <dl class="row mb-0">
-      <dt class="col-sm-3 border-bottom">Order ID</dt>
-      <dd class="col-sm-9 border-bottom">{{ item.orderId }}</dd>
-      <dt class="col-sm-3 border-bottom">Customer</dt>
-      <dd class="col-sm-9 border-bottom">
-        <a class="text-decoration-none" [routerLink]="['/customers', item.customer?.customerId]">
-          {{ item.customer?.fullName || '—' }}
-        </a>
-        <span class="text-body-secondary"> · {{ item.customer?.customerCode }}</span>
-      </dd>
-      <dt class="col-sm-3 border-bottom">Date</dt>
-      <dd class="col-sm-9 border-bottom">{{ item.orderDate | date: 'medium' }}</dd>
-      <dt class="col-sm-3">Status</dt>
-      <dd class="col-sm-9"><app-status-badge [value]="item.orderStatus" /></dd>
-    </dl>
-  </div>
-
-  <div class="card" style="max-width: 900px">
-    <div class="card-header fw-semibold">Items</div>
-    <div class="table-responsive">
-      <table class="table align-middle mb-0">
-        <thead>
-          <tr>
-            <th scope="col">SKU</th>
-            <th scope="col">Product</th>
-            <th scope="col" class="text-end">Unit price</th>
-            <th scope="col" class="text-end">Quantity</th>
-            <th scope="col" class="text-end">Line total</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (line of item.items; track line.orderItemId) {
-            <tr>
-              <td>{{ line.product?.sku }}</td>
-              <td>
-                <a class="text-decoration-none" [routerLink]="['/products', line.product?.productId]">
-                  {{ line.product?.productName }}
-                </a>
-              </td>
-              <td class="text-end">{{ line.unitPrice | number: '1.2-2' }}</td>
-              <td class="text-end">{{ line.quantity }}</td>
-              <td class="text-end">{{ line.lineTotal | number: '1.2-2' }}</td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="5" class="text-body-secondary">No items on this order yet.</td>
-            </tr>
-          }
-        </tbody>
-        <tfoot>
-          <tr>
-            <th class="text-end" colspan="4" scope="row">Subtotal</th>
-            <td class="text-end">{{ item.subtotal | number: '1.2-2' }}</td>
-          </tr>
-          <tr>
-            <th class="text-end" colspan="4" scope="row">Tax (18%)</th>
-            <td class="text-end">{{ item.taxAmount | number: '1.2-2' }}</td>
-          </tr>
-          <tr>
-            <th class="text-end" colspan="4" scope="row">Grand total</th>
-            <td class="text-end fw-semibold">{{ item.grandTotal | number: '1.2-2' }}</td>
-          </tr>
-        </tfoot>
-      </table>
-    </div>
-  </div>
-}
+</div>

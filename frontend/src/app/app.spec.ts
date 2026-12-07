@@ -21,7 +21,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    const labels = Array.from(compiled.querySelectorAll('.sidebar-link span')).map((el) => el.textContent?.trim());
+    const labels = Array.from(compiled.querySelectorAll('.menu-item span')).map((el) => el.textContent?.trim());
     expect(labels).toEqual(['Dashboard', 'Categories', 'Products', 'Customers', 'Orders']);
   });
 });

@@ -1,96 +1,147 @@
-<header class="d-flex justify-content-between align-items-center mb-3">
-  <div>
-    <h1 class="h4 mb-1">Categories</h1>
-    <p class="text-body-secondary mb-0">Groupings used across the product catalogue.</p>
-  </div>
-  <input
-    class="form-control form-control-sm"
-    style="max-width: 260px"
-    type="search"
-    placeholder="Search categories"
-    aria-label="Search categories"
-    [value]="search()"
-    (input)="search.set($any($event.target).value)"
+<div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
+  <h1 class="animate-fade-slide-up text-3xl font-extrabold tracking-tight text-ink xl:col-span-12">Categories</h1>
+
+  <app-alert-banner
+    class="block xl:col-span-12"
+    [loading]="categories.loading()"
+    [error]="categories.error()"
+    (dismissed)="categories.clearError()"
   />
-</header>
 
-<app-alert-banner [loading]="categories.loading()" [error]="categories.error()" (dismissed)="categories.clearError()" />
-
-<div class="row g-3">
-  <div class="col-lg-4">
-    <form class="card" [formGroup]="form" (ngSubmit)="save()">
-      <div class="card-header fw-semibold">{{ editingId() === null ? 'Add category' : 'Edit category' }}</div>
-      <div class="card-body">
-        <div class="mb-3">
-          <label class="form-label" for="categoryName">Category name</label>
-          <input class="form-control" id="categoryName" formControlName="categoryName" maxlength="100" />
-          @if (showFieldError('categoryName')) {
-            <div class="invalid-feedback d-block">{{ fieldErrorText('categoryName') }}</div>
-          }
-        </div>
-        <div class="mb-3">
-          <label class="form-label" for="description">Description</label>
-          <textarea class="form-control" id="description" formControlName="description" rows="3" maxlength="500"></textarea>
-          @if (showFieldError('description')) {
-            <div class="invalid-feedback d-block">{{ fieldErrorText('description') }}</div>
-          }
-        </div>
-        <div class="form-check mb-3">
-          <input class="form-check-input" type="checkbox" id="active" formControlName="active" />
-          <label class="form-check-label" for="active">Active</label>
-        </div>
+  <form
+    class="card animate-fade-slide-up border-t-4 border-t-teal p-5 sm:p-6 xl:order-2 xl:col-span-5"
+    [formGroup]="form"
+    (ngSubmit)="save()"
+  >
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-title-sm font-bold text-ink">
+          {{ editingId() === null ? 'Add category' : 'Edit category' }}
+        </h2>
+        <p class="mt-1 text-sm font-medium text-navy">Name must be unique across the catalogue.</p>
       </div>
-      <div class="card-footer d-flex gap-2">
-        <button class="btn btn-primary btn-sm" type="submit">
-          {{ editingId() === null ? 'Create' : 'Save changes' }}
-        </button>
-        @if (editingId() !== null) {
-          <button class="btn btn-outline-secondary btn-sm" type="button" (click)="cancelEdit()">Cancel</button>
+      @if (editingId() !== null) {
+        <button type="button" class="btn-secondary" (click)="cancelEdit()">Cancel edit</button>
+      }
+    </div>
+
+    <div class="grid grid-cols-1 gap-4">
+      <div>
+        <label class="field-label" for="categoryName">Category name</label>
+        <input
+          id="categoryName"
+          class="field"
+          formControlName="categoryName"
+          maxlength="100"
+          [class.border-error-500]="showFieldError('categoryName')"
+        />
+        @if (showFieldError('categoryName')) {
+          <span class="field-error">{{ fieldErrorText('categoryName') }}</span>
         }
       </div>
-    </form>
-  </div>
-
-  <div class="col-lg-8">
-    <div class="card">
-      <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-          <thead>
-            <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Description</th>
-              <th scope="col">Status</th>
-              <th scope="col" class="text-end">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (category of filtered(); track category.categoryId) {
-              <tr>
-                <td>
-                  <a class="text-decoration-none" [routerLink]="['/categories', category.categoryId]">
-                    {{ category.categoryName }}
-                  </a>
-                </td>
-                <td class="text-body-secondary">{{ category.description || '—' }}</td>
-                <td><app-status-badge [value]="category.active ? 'ACTIVE' : 'INACTIVE'" /></td>
-                <td class="text-end">
-                  <div class="btn-group btn-group-sm">
-                    <button class="btn btn-outline-secondary" type="button" (click)="startEdit(category)">Edit</button>
-                    <button class="btn btn-outline-secondary" type="button" (click)="toggleActive(category)">
-                      {{ category.active ? 'Deactivate' : 'Activate' }}
-                    </button>
-                    <button class="btn btn-outline-danger" type="button" (click)="remove(category)">Delete</button>
-                  </div>
-                </td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="4" class="text-body-secondary">No categories match your search.</td>
-              </tr>
-            }
-          </tbody>
-        </table>
+      <div>
+        <label class="field-label" for="description">Description</label>
+        <textarea
+          id="description"
+          class="field"
+          rows="3"
+          formControlName="description"
+          maxlength="500"
+        ></textarea>
+        @if (showFieldError('description')) {
+          <span class="field-error">{{ fieldErrorText('description') }}</span>
+        }
       </div>
     </div>
-  </div>
+
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-4">
+      <label class="flex items-center gap-2 text-sm font-medium text-gray-700">
+        <input type="checkbox" class="size-4 rounded border-gray-300 accent-teal" formControlName="active" />
+        Active
+      </label>
+      <button type="submit" class="btn-primary">
+        {{ editingId() === null ? 'Create category' : 'Save changes' }}
+      </button>
+    </div>
+  </form>
+
+  <section
+    class="card animate-fade-slide-up overflow-hidden xl:order-1 xl:col-span-7"
+    style="animation-delay: 90ms"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t-4 border-t-navy px-5 py-4 sm:px-6">
+      <h2 class="text-title-sm font-bold text-ink">Categories</h2>
+      <input
+        type="search"
+        class="field w-56"
+        placeholder="Search categories"
+        aria-label="Search categories"
+        [value]="search()"
+        (input)="search.set($any($event.target).value); page.set(1)"
+      />
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[40rem] text-[15px]">
+        <thead>
+          <tr>
+            <th scope="col" class="border-b border-sky px-5 py-3 text-left table-head sm:px-6">Name</th>
+            <th scope="col" class="border-b border-sky px-5 py-3 text-left table-head sm:px-6">Description</th>
+            <th scope="col" class="border-b border-sky px-5 py-3 text-left table-head sm:px-6">Status</th>
+            <th scope="col" class="border-b border-sky px-5 py-3 text-right table-head sm:px-6">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (category of paged(); track category.categoryId) {
+            <tr class="border-b border-gray-100 transition hover:bg-gray-50/70">
+              <td class="px-5 py-3 sm:px-6">
+                <a class="font-medium text-ink hover:text-teal-dark" [routerLink]="['/categories', category.categoryId]">
+                  {{ category.categoryName }}
+                </a>
+              </td>
+              <td class="px-5 py-3 text-gray-700 sm:px-6">{{ category.description || '—' }}</td>
+              <td class="px-5 py-3 sm:px-6"><app-status-badge [value]="category.active ? 'ACTIVE' : 'INACTIVE'" /></td>
+              <td class="px-5 py-3 sm:px-6">
+                <div class="flex items-center justify-end gap-1">
+                  <button
+                    type="button"
+                    class="btn-icon"
+                    aria-label="Edit category"
+                    (click)="startEdit(category)"
+                    [innerHTML]="icons.pencil | safeHtml"
+                  ></button>
+                  <button
+                    type="button"
+                    class="btn-icon"
+                    [attr.aria-label]="category.active ? 'Deactivate category' : 'Activate category'"
+                    (click)="toggleActive(category)"
+                  >
+                    {{ category.active ? '−' : '+' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-icon text-error-500 hover:text-error-600"
+                    aria-label="Delete category"
+                    (click)="remove(category)"
+                    [innerHTML]="icons.trash | safeHtml"
+                  ></button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="px-5 py-10 text-center font-medium text-navy sm:px-6">No categories match your search.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-pagination
+      [currentPage]="page()"
+      [pageSize]="pageSize"
+      [totalItems]="filtered().length"
+      (pageChange)="page.set($event)"
+    />
+  </section>
 </div>

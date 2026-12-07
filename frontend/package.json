@@ -17,9 +17,16 @@
     "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "@tailwindcss/postcss": "^4.1.12",
+    "apexcharts": "^7.1.0",
     "bootstrap": "^5.3.9",
     "bootstrap-icons": "^1.13.2",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^4.2.1",
+    "ng-apexcharts": "^3.1.0",
+    "postcss": "^8.5.3",
     "rxjs": "~7.8.0",
+    "tailwindcss": "^4.1.12",
     "tslib": "^2.3.0"
   },
   "devDependencies": {
